@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101726">
+<title>Swave — Soft Pulse Only</title>
+<style>
+:root{color-scheme:dark;--duration:550ms;--glow-strength:.55;--ring-gradient:conic-gradient(from 0deg,#dcefff 0deg,#cce7ff 18deg,#84c5ff 57deg,#95bfff 88deg,#b39ff0 100deg,#c454fa 115deg,#9a92ed 145deg,#8995f5 187deg,#8987f6 229deg,#9fa9fa 255deg,#bdc5f5 275deg,#f6c16e 308deg,#f7dfbb 326deg,#dcefff 359deg);}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:28px 16px 45px;color:#f6f8ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 50% 0%,#1b2745,#0d1525 50%,#090e18 90%);}
+main{max-width:780px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:20px;}
+header{text-align:center}
+.kicker{font-size:11px;letter-spacing:.16em;color:#96a9c8;font-weight:750;text-transform:uppercase}
+h1{font-size:clamp(24px,4vw,33px);letter-spacing:-.04em;margin:9px 0 8px}
+p{font-size:14px;color:#aebcd1;line-height:1.55;max-width:520px;margin:0 auto}
+.stage{width:100%;padding:35px 18px 28px;border:1px solid #31415e;border-radius:21px;background:linear-gradient(160deg,#19243b,#111a2a 55%,#0b1320);display:flex;flex-direction:column;align-items:center;gap:25px;}
+.button-zone{width:188px;height:188px;position:relative;isolation:isolate}
+.halo,.halo-soft{position:absolute;inset:-7px;border-radius:50%;pointer-events:none;background:var(--ring-gradient);transform-origin:center;z-index:-1;-webkit-mask-image:radial-gradient(circle at center,transparent 0%,transparent 53%,#000 67%,#000 75%,transparent 94%);mask-image:radial-gradient(circle at center,transparent 0%,transparent 53%,#000 67%,#000 75%,transparent 94%);}
+.halo{filter:blur(22px);opacity:var(--glow-strength)}
+.halo-soft{inset:-12px;filter:blur(29px);opacity:calc(var(--glow-strength) * .48)}
+.main-button{position:absolute;inset:5px;border:0;border-radius:50%;padding:24px 15px;background:radial-gradient(circle at 47% 39%,#0a1423,#070d17 78%);box-shadow:inset 0 1px 2px rgba(190,209,249,.07),0 0 0 1px rgba(174,198,234,.06);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:27px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.main-button:focus-visible{outline:2px solid #a9d7ff;outline-offset:4px}
+.main-label{font-size:19px;font-weight:750;letter-spacing:-.035em;white-space:nowrap}
+.sub-label{font-size:11.5px;font-weight:650;line-height:1.32;color:#e8eaf3}
+@keyframes softPulse{0%{transform:scale(1)}21%{transform:scale(.957)}53%{transform:scale(.98)}100%{transform:scale(1)}}
+@keyframes haloPulse{0%{opacity:var(--glow-strength);transform:scale(1)}27%{opacity:calc(var(--glow-strength) * 1.45);transform:scale(1.09)}70%{transform:scale(.95)}100%{transform:scale(1);opacity:var(--glow-strength)}}
+.playing .main-button{animation:softPulse var(--duration) cubic-bezier(.26,.04,.3,1) both;}
+.playing .halo{animation:haloPulse var(--duration) ease-in-out both;}
+.tuner{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:center;background:#151e30;border:1px solid #33415b;border-radius:16px;padding:17px 20px;width:100%}
+.control{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:620}
+.control label{min-width:105px}
+.control output{font-size:12px;color:#a6bbe0;min-width:37px;font-variant-numeric:tabular-nums}
+input[type=range]{width:125px;accent-color:#91bafa}
+button.action{cursor:pointer;border:1px solid #6880a5;border-radius:99px;padding:10px 17px;color:#f5f8ff;font-family:inherit;font-size:13px;font-weight:650;background:linear-gradient(180deg,#314260,#1b2942)}
+input.link{width:100%;padding:12px;border-radius:9px;border:1px solid #394a67;background:#0b1321;color:#b8cee8;font-size:12px}
+.subinfo{font-size:12px;color:#a5b5cf;text-align:center}
+@media(max-width:490px){.tuner{gap:15px}.control{width:100%;justify-content:center}}
+</style>
+</head><body><main>
+<header><div class="kicker">Swave / Tap Interaction</div><h1>Soft Pulse — Standalone Demo</h1><p>This is only the original Soft Pulse animation, without the other effects or the four-digit code screen. Tap the circle to preview the effect before navigating to Swave's separate landscape code screen.</p></header>
+<section class="stage"><div class="button-zone" id="demo"><div class="halo-soft"></div><div class="halo"></div><button class="main-button" id="tap" type="button"><span class="main-label">Tap to Swave</span><span class="sub-label">Generate a 4-digit<br>code to flash</span></button></div><button class="action" id="replay">Replay Soft Pulse</button><div class="subinfo">A subtle inward squeeze and brief increase in halo brightness, then a return to normal.</div></section>
+<section class="tuner" aria-label="Animation tuning">
+<div class="control"><label for="duration">Pulse duration</label><input type="range" id="duration" min="300" max="1200" value="550" step="50"><output id="durationValue">0.55 s</output></div>
+<div class="control"><label for="glow">Halo strength</label><input type="range" id="glow" min="15" max="100" value="55" step="5"><output id="glowValue">55%</output></div>
+</section>
+<input class="link" id="link" readonly aria-label="Link with exact current settings"><button class="action" id="copy">Copy exact settings link</button>
+<div class="subinfo">Reference CSS animations: <code>softPulse</code> and <code>haloPulse</code>. iOS implementation is native; this page is a visual motion reference.</div>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id),d=$("duration"),g=$("glow"),demo=$("demo");let timer;
+function render(){
+ document.documentElement.style.setProperty("--duration",d.value+"ms");
+ document.documentElement.style.setProperty("--glow-strength",Number(g.value)/100);
+ $("durationValue").textContent=(Number(d.value)/1000).toFixed(2)+" s";
+ $("glowValue").textContent=g.value+"%";
+ const p=new URLSearchParams();p.set("duration",d.value);p.set("glow",g.value);
+ history.replaceState(null,"",location.pathname+location.search+"#"+p.toString());$("link").value=location.href;
+}
+function play(){clearTimeout(timer);demo.classList.remove("playing");void demo.offsetWidth;demo.classList.add("playing");timer=setTimeout(()=>demo.classList.remove("playing"),Number(d.value)+80)}
+const p=new URLSearchParams(location.hash.slice(1));if(p.has("duration"))d.value=Math.min(1200,Math.max(300,Number(p.get("duration"))||550));if(p.has("glow"))g.value=Math.min(100,Math.max(15,Number(p.get("glow"))||55));
+d.addEventListener("input",render);g.addEventListener("input",render);$("tap").addEventListener("click",play);$("replay").addEventListener("click",play);
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("link").value);$("copy").textContent="Copied!"}catch(e){$("link").select();$("copy").textContent="Select and copy link above"}});
+render();
+</script></body></html>
