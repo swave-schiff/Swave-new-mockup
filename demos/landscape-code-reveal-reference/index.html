@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swave — Landscape Code Reveal Timing Reference</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#101727;color:#f8f9fc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px}
+h1{font-size:clamp(17px,3vw,24px);margin:0 0 8px}
+.note{text-align:center;font-size:12px;color:#a6b6cd;margin:0 0 12px;max-width:570px;line-height:1.45}
+.landscape{position:relative;width:min(100%,800px);aspect-ratio:16/9;background:linear-gradient(150deg,#17223b,#0b1222);border-radius:24px;border:1px solid #2c3950;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.digits{display:flex;gap:clamp(8px,2vw,22px);align-items:center;justify-content:center}
+.digit{font-size:clamp(44px,13vw,136px);line-height:1;font-weight:700;min-width:.72em;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.actions{margin:18px 0;display:flex;gap:12px;align-items:center}
+button{cursor:pointer;background:#293956;color:white;border:1px solid #536a8c;border-radius:99px;padding:10px 20px;font-weight:650}
+@media (orientation:portrait){.note.orientation::after{content:" (In the app, the destination screen is landscape.)"}}
+@media (prefers-reduced-motion:reduce){.digit{transition:none}}
+</style>
+</head><body>
+<h1>Landscape Code Reveal — Timing Reference</h1>
+<p class="note orientation">Independent reference implementation of a 0.7-second numeric scramble. The original hosted Swave demo remains the visual authority; this is not claimed to be its original source code.</p>
+<section class="landscape" aria-label="Landscape Swave code preview">
+<div class="digits" id="digits" aria-label="Swave demonstration code">
+<span class="digit">–</span><span class="digit">–</span><span class="digit">–</span><span class="digit">–</span>
+</div>
+</section>
+<div class="actions"><button type="button" id="replay">Replay 0.7s Reveal</button></div>
+<p class="note">Shows a placeholder code only. In iOS, run this effect after opening the large landscape code screen, using the actual generated four-digit code.</p>
+<script>
+"use strict";
+/* REFERENCE IMPLEMENTATION (NOT THE ORIGINAL CHATGPT SITES SOURCE).
+   Insert a verified 4-digit Swave code from the native app session.
+   Scrambling is purely visual: it never changes the underlying code.
+*/
+const DIGIT_REVEAL_MS = 700;
+const SCRAMBLE_INTERVAL_MS = 45;
+const digitEls = [...document.querySelectorAll("#digits .digit")];
+let activeTimer = null;
+let activeSession = 0;
+function startCodeReveal(actualCode){
+  const code = String(actualCode);
+  if(!/^\d{4}$/.test(code)){throw new Error("Provide the actual four-digit code string.");}
+  if(activeTimer !== null)clearInterval(activeTimer);
+  const session = ++activeSession;
+  const started = performance.now();
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduceMotion){digitEls.forEach((el,i)=>el.textContent=code[i]);return;}
+  const randomFrame=()=>digitEls.forEach(el=>{el.textContent=String(Math.floor(Math.random()*10));});
+  randomFrame();
+  activeTimer=setInterval(()=>{
+    if(session !== activeSession)return;
+    if(performance.now() - started >= DIGIT_REVEAL_MS){
+      clearInterval(activeTimer);activeTimer=null;
+      digitEls.forEach((el,i)=>{el.textContent=code[i];});
+      return;
+    }
+    randomFrame();
+  },SCRAMBLE_INTERVAL_MS);
+}
+// Example placeholder code for demonstration only. Not connected to Swave.
+document.querySelector("#replay").addEventListener("click",()=>startCodeReveal("4826"));
+startCodeReveal("4826");
+</script>
+</body></html>
